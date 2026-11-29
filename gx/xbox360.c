@@ -19,6 +19,7 @@
 #define X_BACK   (1 << 5)
 #define X_LB     (1 << 8)
 #define X_RB     (1 << 9)
+#define X_GUIDE  (1 << 10)
 #define X_A      (1 << 12)
 #define X_B      (1 << 13)
 #define X_X      (1 << 14)
@@ -102,7 +103,12 @@ void xbox360_Scan(void)
 
 int xbox360_Connected(void) { return connected; }
 
-u16 xbox360_GetGenesisPad(void)
+int xbox360_MenuPressed(void)
+{
+  return connected && (buttons & X_GUIDE);
+}
+
+u16 xbox360_GetPad(void)
 {
   u16 b = buttons;
   u16 pad = 0;
