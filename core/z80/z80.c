@@ -127,6 +127,9 @@
 #include "shared.h"
 #include "z80.h"
 
+/* newer libogc (tuxedo/ppc/spr.h) defines a DEC macro that clashes with the Z80 DEC() function */
+#undef DEC
+
 /* execute main opcodes inside a big switch statement */
 #define BIG_SWITCH 1
 
