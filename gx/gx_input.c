@@ -46,6 +46,7 @@
 #ifdef HW_RVL
 #include <ogc/usbmouse.h>
 #include "wiidrc.h"
+#include "xbox360.h"
 #endif
 
 /* Analog sticks sensitivity */
@@ -1422,6 +1423,8 @@ void gx_input_Init(void)
 {
   PAD_Init();
 #ifdef HW_RVL
+  xbox360_Init();
+  xbox360_Scan();
   WPAD_Init();
   WPAD_SetDataFormat(WPAD_CHAN_ALL,WPAD_FMT_BTNS_ACC_IR);
   WPAD_SetVRes(WPAD_CHAN_ALL,640,480);
@@ -1849,6 +1852,9 @@ void gx_input_UpdateEmu(void)
 #ifdef HW_RVL
   /* Update Wii controllers status */
   WPAD_ScanPads();
+  static int x360_timer = 0;
+if (++x360_timer >= 60) { x360_timer = 0; xbox360_Scan(); }
+if (xbox360_MenuPressed()) { ConfigRequested = 1; return; }
 
   /* Default Wii controller menu keys */
   if (WPAD_ButtonsDown(0) & (WPAD_BUTTON_HOME | WPAD_CLASSIC_BUTTON_HOME))
@@ -1885,6 +1891,10 @@ void gx_input_UpdateEmu(void)
       {
         wpad_update(config.input[player].port, i, config.input[player].device - 1);
       }
+
+      /* Xbox 360 pad is merged into player 1 (joypad devices only) */
+      if ((player == 0) && (input.dev[i] < DEVICE_XE_1AP))
+        input.pad[i] |= xbox360_GetPad();
 #endif
 
       /* increment player index */
